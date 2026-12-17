@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { X, Star, Search, ArrowLeft } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { TitleItem } from "@/lib/types";
 import { clamp, toFa } from "@/lib/utils";
 
@@ -28,28 +28,24 @@ export function Cover({ title, className = "", priority = false }: { title: Titl
 
 export function Modal({ open, onClose, title, eyebrow, children, wide = false, full = false }: { open: boolean; onClose: () => void; title: string; eyebrow?: string; children: ReactNode; wide?: boolean; full?: boolean }) {
   const titleId = useId();
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const listener = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    const listener = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) closeRef.current(); };
     document.addEventListener("keydown", listener);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", listener); document.body.style.overflow = previous; };
-  }, [open, onClose]);
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-          <motion.section role="dialog" aria-modal="true" aria-labelledby={titleId} className={`modal ${wide ? "modal-wide" : ""} ${full ? "modal-full" : ""}`} initial={{ opacity: 0, y: 36, scale: 0.975 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.985 }} transition={{ type: "spring", stiffness: 360, damping: 32 }}>
-            <header className="modal-head"><div>{eyebrow && <span className="eyebrow">{eyebrow}</span>}<h2 id={titleId}>{title}</h2></div><button className="icon-button" onClick={onClose} aria-label="بستن"><X size={20} /></button></header>
-            <div className="modal-body">{children}</div>
-          </motion.section>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  }, [open]);
+  if (!open) return null;
+  return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section role="dialog" aria-modal="true" aria-labelledby={titleId} className={`modal ${wide ? "modal-wide" : ""} ${full ? "modal-full" : ""}`}>
+      <header className="modal-head"><div>{eyebrow && <span className="eyebrow">{eyebrow}</span>}<h2 id={titleId}>{title}</h2></div><button className="icon-button" onClick={onClose} aria-label="بستن"><X size={20} /></button></header>
+      <div className="modal-body">{children}</div>
+    </section>
+  </div>;
 }
-
 export function RatingInput({ value, onChange, compact = false }: { value?: number; onChange: (value?: number) => void; compact?: boolean }) {
   return (
     <div className={`rating-input ${compact ? "compact" : ""}`} aria-label={`امتیاز ${value ?? 0} از ۱۰`}>

@@ -150,7 +150,7 @@ export interface AppSettings {
   autoplayNext: boolean;
   notifications: boolean;
   reminderLead: number;
-  orientation: "auto" | "landscape" | "portrait";
+  orientation: import("./orientation").PlayerOrientation;
   subtitles: SubtitleSettings;
   onboardingSeeded: boolean;
 }

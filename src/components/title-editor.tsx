@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "./select";
 
 import { useEffect, useState } from "react";
 import { ImagePlus, Trash2, CalendarClock } from "lucide-react";
@@ -65,8 +66,8 @@ export default function TitleEditor({ open, title, settings, onClose, onSaved }:
               <Field label="نام فارسی *" className="span-2"><input autoFocus required value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="مثلاً فریرن؛ فراتر از پایان سفر" /></Field>
               <Field label="نام اصلی"><input dir="ltr" value={form.originalName ?? ""} onChange={(e) => update("originalName", e.target.value)} placeholder="Original title" /></Field>
               <Field label="سال"><input type="number" min="1888" max="2100" value={form.year ?? ""} onChange={(e) => update("year", e.target.value ? Number(e.target.value) : undefined)} /></Field>
-              <Field label="نوع"><select value={form.type} onChange={(e) => update("type", e.target.value as MediaType)}><option value="series">سریال</option><option value="anime">انیمه</option><option value="movie">فیلم</option></select></Field>
-              <Field label="وضعیت تماشا"><select value={form.status} onChange={(e) => update("status", e.target.value as TitleItem["status"])}><option value="planned">می‌خواهم ببینم</option><option value="watching">در حال تماشا</option><option value="completed">تمام شده</option><option value="paused">متوقف موقت</option><option value="dropped">رها شده</option></select></Field>
+              <Field label="نوع"><Select value={form.type} onChange={(e) => update("type", e.target.value as MediaType)}><option value="series">سریال</option><option value="anime">انیمه</option><option value="movie">فیلم</option></Select></Field>
+              <Field label="وضعیت تماشا"><Select value={form.status} onChange={(e) => update("status", e.target.value as TitleItem["status"])}><option value="planned">می‌خواهم ببینم</option><option value="watching">در حال تماشا</option><option value="completed">تمام شده</option><option value="paused">متوقف موقت</option><option value="dropped">رها شده</option></Select></Field>
               <Field label="ژانرها" hint="با ویرگول جدا کنید" className="span-2"><input value={genreText} onChange={(e) => setGenreText(e.target.value)} placeholder="درام، معمایی، علمی‌تخیلی" /></Field>
               <Field label="توضیحات" className="span-2"><textarea rows={3} value={form.description} onChange={(e) => update("description", e.target.value)} placeholder="خلاصه، نسخه‌ی موردنظر یا هر چیزی که بعداً لازم دارید..." /></Field>
               <Field label="احتیاط و هشدار محتوا" className="span-2"><textarea rows={2} value={form.caution} onChange={(e) => update("caution", e.target.value)} placeholder="خشونت، فضای سنگین، مناسب بودن برای تماشای خانوادگی..." /></Field>
@@ -75,8 +76,8 @@ export default function TitleEditor({ open, title, settings, onClose, onSaved }:
           <div className="airing-editor">
             <div className="airing-heading"><CalendarClock size={21} /><div><h3>زمان‌بندی پخش</h3><p>برای عنوان در حال پخش، یادآور تکرارشونده روی دستگاه تنظیم می‌شود.</p></div></div>
             <div className="form-grid airing-fields">
-              <Field label="وضعیت پخش"><select value={form.broadcast} onChange={(e) => update("broadcast", e.target.value as TitleItem["broadcast"])}><option value="unknown">نامشخص</option><option value="airing">در حال پخش</option><option value="completed">پایان پخش</option><option value="hiatus">توقف پخش</option></select></Field>
-              <Field label="روز هفته"><select disabled={!form.weekly.enabled} value={form.weekly.weekday} onChange={(e) => update("weekly", { ...form.weekly, weekday: Number(e.target.value) })}>{weekdays.map((day, i) => <option key={day} value={i}>{day}</option>)}</select></Field>
+              <Field label="وضعیت پخش"><Select value={form.broadcast} onChange={(e) => update("broadcast", e.target.value as TitleItem["broadcast"])}><option value="unknown">نامشخص</option><option value="airing">در حال پخش</option><option value="completed">پایان پخش</option><option value="hiatus">توقف پخش</option></Select></Field>
+              <Field label="روز هفته"><Select disabled={!form.weekly.enabled} value={form.weekly.weekday} onChange={(e) => update("weekly", { ...form.weekly, weekday: Number(e.target.value) })}>{weekdays.map((day, i) => <option key={day} value={i}>{day}</option>)}</Select></Field>
               <Field label="ساعت پخش"><input disabled={!form.weekly.enabled} type="time" value={form.weekly.time} onChange={(e) => update("weekly", { ...form.weekly, time: e.target.value })} /></Field>
               <label className="switch-row"><span><b>یادآور قسمت تازه</b><small>اعلان محلی، بدون اینترنت</small></span><input type="checkbox" checked={form.weekly.enabled} onChange={(e) => update("weekly", { ...form.weekly, enabled: e.target.checked })} /><i /></label>
             </div>

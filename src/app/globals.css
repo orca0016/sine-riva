@@ -920,3 +920,29 @@ input[type="checkbox"] { width: auto; }
   html { scroll-behavior: auto; }
   *, *:before, *:after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Search controls and selection menus */
+.search-field { min-width: 0; }
+.search-field > svg { flex: 0 0 auto; }
+.search-field input, .search-field input:focus { min-width: 0; width: 0; flex: 1; border: 0; outline: none; background: transparent; padding: 11px 0; box-shadow: none; }
+.search-field:focus-within { border-color: var(--lime); box-shadow: 0 0 0 2px color-mix(in srgb, var(--lime) 14%, transparent); }
+.custom-select { width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); color: var(--text); }
+.custom-select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.custom-select > svg { flex: 0 0 auto; color: var(--muted); transition: transform .14s; }
+.custom-select.is-open { border-color: var(--lime); }
+.custom-select.is-open > svg { transform: rotate(180deg); }
+.custom-select-menu { position: fixed; z-index: 1200; overflow-y: auto; overscroll-behavior: contain; padding: 5px; background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow); }
+.custom-select-menu > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 8px; text-align: start; }
+.custom-select-menu > button[data-active="true"], .custom-select-menu > button[aria-selected="true"] { background: var(--surface-3); }
+.custom-select-menu > button[aria-selected="true"] { color: var(--lime); }
+.filter-row > .custom-select, .detail-actions > .custom-select { width: auto; min-width: 120px; }
+.episode-expanded .custom-select { width: auto; }
+.modal-backdrop { backdrop-filter: none; }
+.modal { animation: modal-enter .14s ease-out; }
+@keyframes modal-enter { from { opacity: .7; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.gesture-layer { display: block; direction: ltr; }
+.gesture-zone { position: absolute; top: 0; bottom: 0; }
+.gesture-zone.left { left: 0; width: 32%; }
+.gesture-zone.center { left: 32%; width: 36%; }
+.gesture-zone.right { right: 0; width: 32%; }
+@media (prefers-reduced-motion: reduce) { .modal { animation: none; } }

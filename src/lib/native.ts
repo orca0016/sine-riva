@@ -102,8 +102,14 @@ export async function revealNativeFile(video: VideoFile) {
 export async function setNativeOrientation(orientation: AppSettings["orientation"]) {
   if (!Capacitor.isNativePlatform()) return;
   const { ScreenOrientation } = await import("@capacitor/screen-orientation");
-  if (orientation === "auto") await ScreenOrientation.unlock();
-  else await ScreenOrientation.lock({ orientation });
+  if (orientation === "auto") { await ScreenOrientation.unlock(); return; }
+  if (orientation === "locked") {
+    const current = await ScreenOrientation.orientation();
+    await ScreenOrientation.lock({ orientation: current.type });
+    return;
+  }
+  const modes = { landscape: "landscape", landscapeLeft: "landscape-secondary", landscapeRight: "landscape-primary", portrait: "portrait" } as const;
+  await ScreenOrientation.lock({ orientation: modes[orientation] });
 }
 
 export async function nativeShareFile(path: string, title: string) {
