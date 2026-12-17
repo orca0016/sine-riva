@@ -1,6 +1,9 @@
 plugins { id 'com.android.application' }
 
 android {
+    androidResources {
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
     namespace 'app.cineriva.mobile'
     compileSdk 36
     defaultConfig {

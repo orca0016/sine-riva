@@ -46,6 +46,18 @@ jobs:
           PY
       - name: Build APK
         run: gradle -p android assembleDebug --stacktrace
+      - name: Verify bundled Next.js assets
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("android/app/build/outputs/apk/debug/app-debug.apk") as apk:
+              names = apk.namelist()
+              if "assets/public/index.html" not in names:
+                  raise SystemExit("Missing bundled index.html")
+              for extension in (".js", ".css"):
+                  if not any(n.startswith("assets/public/_next/static/") and n.endswith(extension) for n in names):
+                      raise SystemExit(f"Missing bundled Next.js {extension} assets")
+          PY
       - name: Sign APK
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
