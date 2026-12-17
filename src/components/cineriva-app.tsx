@@ -52,12 +52,21 @@ export default function CinerivaApp() {
 
   const toast = useCallback((text: string) => setToastMessage({ id: Date.now(), text }), []);
   const notificationSignature = titles.map((title) => `${title.id}:${title.weekly.enabled}:${title.weekly.weekday}:${title.weekly.time}`).join("|");
-  useEffect(() => { void ensureLocalData().finally(() => setReady(true)); }, []);
+  useEffect(() => {
+    let active = true;
+    const finish = () => { if (active) setReady(true); };
+    const timeout = setTimeout(finish, 6000);
+    void ensureLocalData().catch((error) => console.error("Local database initialization failed", error)).finally(finish);
+    return () => { active = false; clearTimeout(timeout); };
+  }, []);
+  useEffect(() => {
+    if (ready) document.documentElement.dataset.appReady = "true";
+  }, [ready]);
   useEffect(() => { const saved = localStorage.getItem("cineriva-view") as ViewName | null; if (saved && navItems.some((item) => item.id === saved)) setView(saved); }, []);
   useEffect(() => { localStorage.setItem("cineriva-view", view); }, [view]);
   useEffect(() => { document.documentElement.dataset.theme = settings.theme; document.documentElement.style.colorScheme = settings.theme; }, [settings.theme]);
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    if (!Capacitor.isNativePlatform() && process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
   }, []);
   useEffect(() => {
     const listener = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); } };
@@ -155,7 +164,7 @@ export default function CinerivaApp() {
     return { titles: titles.filter((title) => `${title.name} ${title.originalName ?? ""} ${title.genres.join(" ")}`.toLocaleLowerCase("fa").includes(query)).slice(0, 6), videos: allVideos.filter((video) => `${video.name} ${video.path}`.toLocaleLowerCase("fa").includes(query)).slice(0, 6) };
   }, [search, titles, allVideos]);
 
-  if (!ready) return <div className="app-boot"><motion.img src="/icons/icon.svg" alt="سینه‌ریوا" initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} /><motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .2 }}>در حال باز کردن حافظه‌ی تماشا...</motion.span></div>;
+  if (!ready) return <div className="app-boot"><img src="/icons/icon.svg" alt="سینه‌ریوا" /><span>در حال باز کردن حافظه‌ی تماشا...</span></div>;
   return <MotionConfig reducedMotion="user"><div className={`app-shell view-${view}`}>
     <aside className="sidebar"><button className="brand" onClick={() => navigate("home")}><img src="/icons/icon.svg" alt="" /><span><b>سینه‌ریوا</b><small>مرجع تماشای من</small></span></button><nav>{navItems.map((item) => { const Icon = item.icon; return <button key={item.id} className={view === item.id && !(item.id === "library" && selectedTitle) ? "active" : view === item.id ? "active" : ""} onClick={() => navigate(item.id)}><Icon size={19} /><span>{item.label}</span>{item.id === "library" && <b>{toFa(titles.length)}</b>}{view === item.id && <motion.i layoutId="nav-indicator" />}</button>; })}</nav><div className="sidebar-bottom"><div className="offline-note"><CloudOff size={17} /><span><b>کاملاً آفلاین</b><small>داده‌ها فقط روی دستگاه تو</small></span></div><button className="button primary full" onClick={() => editTitle()}><Plus size={17} /> عنوان تازه</button></div></aside>
     <div className="app-main"><header className="topbar"><div className="mobile-brand"><img src="/icons/icon.svg" alt="" /><b>{pageNames[view]}</b></div><div className="desktop-breadcrumb"><span>سینه‌ریوا</span><ChevronLeft size={13} /><b>{selectedTitle ? titles.find((title) => title.id === selectedTitle)?.name ?? "جزئیات" : pageNames[view]}</b></div><div className="topbar-actions"><button className="global-search-button" onClick={() => setSearchOpen(true)}><Search size={17} /><span>جست‌وجو در همه‌جا...</span><kbd>Ctrl K</kbd></button><button className="icon-button mobile-search" onClick={() => setSearchOpen(true)}><Search size={19} /></button><button className="icon-button notification-shortcut" onClick={() => navigate("schedule")} aria-label="یادآورها"><Bell size={18} />{titles.some((title) => title.weekly.enabled) && <i />}</button><button className="button primary small top-add" onClick={() => editTitle()}><Plus size={16} /> عنوان تازه</button></div></header>

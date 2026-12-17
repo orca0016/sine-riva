@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/vazirmatn";
 import "./globals.css";
+import { startupGuard } from "@/lib/startup-script";
 
 export const metadata: Metadata = {
   title: "سینه‌ریوا | مرجع تماشای من",
@@ -23,5 +24,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="fa" dir="rtl" suppressHydrationWarning><body>{children}</body></html>;
+  return <html lang="fa" dir="rtl" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: startupGuard }} /></head><body>{children}</body></html>;
 }
